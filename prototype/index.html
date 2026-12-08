@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e0c0d">
+<title>Desktop take-out robot prototype - Izzy Labs Automation</title>
+<meta name="description" content="A working 3-axis take-out robot prototype built by Izzy Labs: aluminium frame, stepper motors, servo wrist and suction gripper, running a full pick-and-place cycle at up to 90 mm/s.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/ia.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-row">
+      <a href="/" class="nav-logo" aria-label="Izzy Labs Automation home"><img src="/assets/logo-horizontal.svg" alt="Izzy Labs" width="125" height="50"></a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <span class="eyebrow" style="margin-right:auto">Automation</span>
+      <nav class="nav-links" aria-label="Main">
+        <a href="/#build">What we build</a>
+        <a href="/#projects">Projects</a>
+        <a href="/prototype/" aria-current="page">Prototype</a>
+      </nav>
+      <a class="btn btn-small" href="/#contact">Talk to us</a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="page-top">
+      <div class="wrap">
+        <p class="eyebrow">Prototype · Built and running</p>
+        <h1 class="page-title">Desktop take-out robot.</h1>
+        <p class="section-lede">Before building a full-size robot for a moulding machine, we built a working one that fits on a desk. Same layout, same motion, same control logic: it homes itself, reaches into a mould, grabs the part, turns it and places it on a stack.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:48px">
+      <div class="wrap">
+        <figure class="media" style="margin:0">
+          <video src="/assets/media/prototype-cycle.mp4" poster="/assets/media/prototype-cycle.jpg" autoplay muted loop playsinline controls aria-label="Animation of the full take-out cycle"></video>
+        </figure>
+        <p class="caption">The full cycle: wait above the mould, reach in, grab, lift out, turn and place on the stack.</p>
+      </div>
+    </section>
+
+    <section class="section ai">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Specs</p>
+          <h2>What is inside.</h2>
+        </header>
+        <dl class="specs">
+          <div><dt>Axes</dt><dd>3 linear (X, Y, Z) plus a turning wrist</dd></div>
+          <div><dt>Speed</dt><dd>Up to 90 mm/s, 800 mm/s² acceleration</dd></div>
+          <div><dt>Frame</dt><dd>2040 and 2020 aluminium extrusion on V-wheels</dd></div>
+          <div><dt>Drive</dt><dd>NEMA 17 stepper motors and GT2 belts</dd></div>
+          <div><dt>Gripper</dt><dd>Servo wrist with suction cups</dd></div>
+          <div><dt>Control</dt><dd>Arduino with a CNC shield, our own firmware</dd></div>
+          <div><dt>Homing</dt><dd>A limit switch on every axis; it finds home on every power-up</dd></div>
+          <div><dt>Parts</dt><dd>Brackets and carriages designed in-house and 3D printed in PETG</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap two-col">
+        <div>
+          <p class="eyebrow">What it proves</p>
+          <h2 style="font-size:clamp(30px,5vw,44px);margin-top:16px">The hard parts, <span class="soft">solved small.</span></h2>
+        </div>
+        <ul class="features" style="margin-top:8px">
+          <li>The robot reaches into the mould and back out along a fixed, repeatable path.</li>
+          <li>Each axis homes to a switch, so the robot always knows where it is, even after a power cut.</li>
+          <li>The wrist turns the part from the mould's direction to the stack's direction, so it lands the right way up.</li>
+          <li>It runs the cycle again and again at 20, 50, 70 and 90 mm/s without losing position.</li>
+          <li>Cables run through a drag chain, the same way they will on the factory robot.</li>
+          <li>Every part is parametric, so the same design scales up to a full-size frame on linear guide rails.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section ai">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">How it was built</p>
+          <h2>Step by step, <span class="soft">on screen first.</span></h2>
+          <p class="section-lede">We animate every assembly step before building it, which catches clashes early and doubles as the build manual.</p>
+        </header>
+        <div class="gallery">
+          <figure style="margin:0">
+            <div class="media"><video src="/assets/media/build-frame.mp4" poster="/assets/media/build-frame.jpg" muted loop playsinline controls preload="none" aria-label="Frame assembly animation"></video></div>
+            <p class="caption">Frame and X beam</p>
+          </figure>
+          <figure style="margin:0">
+            <div class="media"><video src="/assets/media/build-z-axis.mp4" poster="/assets/media/build-z-axis.jpg" muted loop playsinline controls preload="none" aria-label="Z axis assembly animation"></video></div>
+            <p class="caption">Vertical (Z) axis</p>
+          </figure>
+          <figure style="margin:0">
+            <div class="media"><video src="/assets/media/build-wiring.mp4" poster="/assets/media/build-wiring.jpg" muted loop playsinline controls preload="none" aria-label="Electronics wiring animation"></video></div>
+            <p class="caption">Electronics and wiring</p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="next">
+          <p class="eyebrow">Next</p>
+          <p>The full-size version for a food container moulding line. <a href="/food-container/">Read the build guide →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact">
+      <div class="wrap">
+        <div class="contact-box">
+          <h2>Want one for your line? <span class="soft">Let's talk.</span></h2>
+          <p>Send us a photo or a video of the job and the cycle time. We usually reply within a day.</p>
+          <a class="btn btn-large" href="mailto:hello@izzylabs.in?subject=Automation%20enquiry">hello@izzylabs.in</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <div class="footer-logos"><img src="/assets/logo-horizontal.svg" alt="Izzy Labs" width="125" height="50"></div>
+      <p class="footer-note">© 2026 Izzy Labs · Apps and software at <a href="https://izzylabs.in">izzylabs.in</a></p>
+    </div>
+  </footer>
+</body>
+</html>
