@@ -32,6 +32,10 @@
   .doc th, .doc td { border:1px solid var(--edge-strong); padding:8px 10px; text-align:left; vertical-align:top; }
   .doc th { background:var(--card); font-weight:600; }
   td.blank { min-width:120px; }
+  .measure { width:100%; min-width:120px; font:inherit; color:var(--ink); background:rgba(255,255,255,.04); border:1px dashed var(--edge-strong); border-radius:6px; padding:6px 8px; }
+  .measure:focus { outline:2px solid var(--green); outline-offset:1px; border-color:transparent; }
+  .measure-status { color:var(--faint); font-size:13px; }
+  @media print { .measure { border:0; background:none; padding:0; color:#000; } .measure-status { display:none; } }
   .note { background:#1d1912; border-left:3px solid #e6a23c; padding:12px 16px; border-radius:8px; margin:14px 0; }
   .warn { background:#1f1314; border-left:3px solid #e5534b; padding:12px 16px; border-radius:8px; margin:14px 0; }
   .total { font-weight:600; }
@@ -123,17 +127,18 @@
 <p>Don't buy anything until you have these numbers. They set every length in this guide. Write them in the table.</p>
 <table>
   <tr><th>#</th><th>What to measure</th><th>How</th><th>Your value</th></tr>
-  <tr><td>1</td><td>Cycle time (seconds)</td><td>Read it on the INJkon screen in auto mode</td><td class="blank"></td></tr>
-  <tr><td>2</td><td>Container diameter, height, weight</td><td>Ruler and kitchen scale</td><td class="blank"></td></tr>
-  <tr><td>3</td><td>Machine tonnage and model</td><td>Nameplate on the machine</td><td class="blank"></td></tr>
-  <tr><td>4</td><td>Mould open gap (mm)</td><td>Gap between the two mould halves when fully open</td><td class="blank"></td></tr>
-  <tr><td>5</td><td>Top of machine to centre of mould (mm)</td><td>Tape from top of fixed platen down to the core centre</td><td class="blank"></td></tr>
-  <tr><td>6</td><td>Gap between the top two tie bars (mm)</td><td>Tape, inside edge to inside edge</td><td class="blank"></td></tr>
-  <tr><td>7</td><td>Robot mounting holes on top of the fixed platen</td><td>Look for threaded holes; ask the machine maker for a drawing</td><td class="blank"></td></tr>
-  <tr><td>8</td><td>Stacking side</td><td>Operator side or far side, and how much floor space is free</td><td class="blank"></td></tr>
-  <tr><td>9</td><td>Compressed air available</td><td>Check the pressure gauge (need 5–6 bar)</td><td class="blank"></td></tr>
-  <tr><td>10</td><td>Robot interface on the machine</td><td>Ask the maker or Streamline Controls if the "robot" or "manipulator" option is on</td><td class="blank"></td></tr>
+  <tr><td>1</td><td>Cycle time (seconds)</td><td>Read it on the INJkon screen in auto mode</td><td class="blank"><input class="measure" data-key="fc-measure-1" aria-label="Cycle time (seconds)" autocomplete="off"></td></tr>
+  <tr><td>2</td><td>Container diameter, height, weight</td><td>Ruler and kitchen scale</td><td class="blank"><input class="measure" data-key="fc-measure-2" aria-label="Container diameter, height, weight" autocomplete="off"></td></tr>
+  <tr><td>3</td><td>Machine tonnage and model</td><td>Nameplate on the machine</td><td class="blank"><input class="measure" data-key="fc-measure-3" aria-label="Machine tonnage and model" autocomplete="off"></td></tr>
+  <tr><td>4</td><td>Mould open gap (mm)</td><td>Gap between the two mould halves when fully open</td><td class="blank"><input class="measure" data-key="fc-measure-4" aria-label="Mould open gap (mm)" autocomplete="off"></td></tr>
+  <tr><td>5</td><td>Top of machine to centre of mould (mm)</td><td>Tape from top of fixed platen down to the core centre</td><td class="blank"><input class="measure" data-key="fc-measure-5" aria-label="Top of machine to centre of mould (mm)" autocomplete="off"></td></tr>
+  <tr><td>6</td><td>Gap between the top two tie bars (mm)</td><td>Tape, inside edge to inside edge</td><td class="blank"><input class="measure" data-key="fc-measure-6" aria-label="Gap between the top two tie bars (mm)" autocomplete="off"></td></tr>
+  <tr><td>7</td><td>Robot mounting holes on top of the fixed platen</td><td>Look for threaded holes; ask the machine maker for a drawing</td><td class="blank"><input class="measure" data-key="fc-measure-7" aria-label="Robot mounting holes on top of the fixed platen" autocomplete="off"></td></tr>
+  <tr><td>8</td><td>Stacking side</td><td>Operator side or far side, and how much floor space is free</td><td class="blank"><input class="measure" data-key="fc-measure-8" aria-label="Stacking side" autocomplete="off"></td></tr>
+  <tr><td>9</td><td>Compressed air available</td><td>Check the pressure gauge (need 5–6 bar)</td><td class="blank"><input class="measure" data-key="fc-measure-9" aria-label="Compressed air available" autocomplete="off"></td></tr>
+  <tr><td>10</td><td>Robot interface on the machine</td><td>Ask the maker or Streamline Controls if the "robot" or "manipulator" option is on</td><td class="blank"><input class="measure" data-key="fc-measure-10" aria-label="Robot interface on the machine" autocomplete="off"></td></tr>
 </table>
+<p class="measure-status" aria-live="polite">Type your values in the table. They save automatically in this browser.</p>
 <p class="note">If the cycle time is under 6 seconds, tell your supplier. This design is comfortable at 8 seconds or more.</p>
 
 <h2 id="layout">Step 2: Robot size and layout</h2>
@@ -660,6 +665,21 @@
   requestAnimationFrame(frame);
 })();
 
+</script>
+<script>
+// Step 1 measurements: saved in this browser's localStorage, per field.
+(() => {
+  const status = document.querySelector('.measure-status');
+  let t;
+  document.querySelectorAll('input.measure').forEach((el) => {
+    try { el.value = localStorage.getItem(el.dataset.key) || ''; } catch (e) {}
+    el.addEventListener('input', () => {
+      try { localStorage.setItem(el.dataset.key, el.value); status.textContent = 'Saved in this browser.'; }
+      catch (e) { status.textContent = 'Could not save: this browser is blocking storage (private mode?).'; }
+      clearTimeout(t); t = setTimeout(() => { status.textContent = 'All values saved in this browser.'; }, 1500);
+    });
+  });
+})();
 </script>
 </body>
 </html>
