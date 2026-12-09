@@ -213,6 +213,20 @@
 
 <h2 id="build">Step 4: Build the frame and the three axes</h2>
 <p>Build and test each axis on a workbench first. Lift the robot onto the machine only when all three move smoothly.</p>
+<h3 id="axis3d">See one axis in 3D</h3>
+<p>Every axis is the same unit: an aluminium profile, two linear rails, four bearing blocks and a flat carriage plate, pulled by a belt. There are no wheels. The <b>bearing blocks are the carriage</b>: each one is full of small steel balls that roll along the rail and loop back inside the block, so the plate glides with almost no play. Press <b>See inside the blocks</b> to watch the balls. Drag to turn, scroll to zoom.</p>
+<div class="r3d" id="axis3d-view">
+  <div class="r3d-cap" id="axis3d-cap"><b>Moving</b>Carriage plate, bearing blocks, belt and both pulleys. Fixed: the profile, the rails and the motor.</div>
+  <div class="r3d-info" id="axis3d-pos"></div>
+</div>
+<div class="r3d-btns">
+  <button id="ax-play">Pause</button>
+  <button id="ax-inside">See inside the blocks</button>
+  <button id="ax-lift">Lift the plate off</button>
+  <button data-axview="full">Full view</button>
+  <button data-axview="block">Close-up of a block</button>
+  <button data-axview="belt">Motor and belt</button>
+</div>
 <h3>Fit the rails (same for every axis)</h3>
 <ol>
   <li>Clean the profile face. Lay both rails parallel along it, about 40 mm apart on a 40×80 profile.</li>
@@ -679,6 +693,183 @@
       clearTimeout(t); t = setTimeout(() => { status.textContent = 'All values saved in this browser.'; }, 1500);
     });
   });
+})();
+</script>
+<script>
+// One linear axis (mm, x along the beam): 40x80 profile, 2x HGR15 rails, 4x HGH15CA blocks, plate, HTD 5M belt, NEMA23.
+(function () {
+  const el = document.getElementById('axis3d-view');
+  if (!el || !window.THREE) return;
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  el.appendChild(renderer.domElement);
+  const cv = renderer.domElement; cv.style.touchAction = 'none';
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x151213);
+  const camera = new THREE.PerspectiveCamera(35, 1, 5, 20000);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6a7280, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(600, 1500, 900); scene.add(sun);
+
+  const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5, metalness: 0.15 }, o || {}));
+  const mat = {
+    alu: M(0x9aa1a9, { metalness: 0.15, roughness: 0.35 }), slot: M(0x2a2d31), rail: M(0x6f767e, { metalness: 0.15, roughness: 0.25 }),
+    block: M(0x5d636b, { metalness: 0.15, roughness: 0.35 }), seal: M(0xa8322d), plate: M(0x8a929b, { metalness: 0.15, roughness: 0.3 }),
+    belt: M(0x1c1d20, { roughness: 0.9, metalness: 0 }), tooth: M(0x5b6068, { roughness: 0.8 }), steel: M(0xd8dde2, { metalness: 0.15, roughness: 0.2 }),
+    motor: M(0x2b2d31, { roughness: 0.6 }), dark: M(0x111214), sw: M(0x2f6fd0), ball: M(0xe8ecf0, { metalness: 0.1, roughness: 0.3 })
+  };
+  const box = (x0, x1, y0, y1, z0, z1, m, p) => {
+    const g = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m);
+    g.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); (p || scene).add(g); return g;
+  };
+  const cylZ = (r, z0, z1, m, x, y, p) => {
+    const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r, z1 - z0, 32), m);
+    g.rotation.x = Math.PI / 2; g.position.set(x, y, (z0 + z1) / 2); (p || scene).add(g); return g;
+  };
+  const disc = (r, x, y, z, m, p) => { const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.6, 20), m); g.position.set(x, y + 0.3, z); (p || scene).add(g); return g; };
+  const labels = [];
+  function label(text, x, y, z, p) {
+    const c = document.createElement('canvas'), ctx = c.getContext('2d'), fs = 40, font = '600 ' + fs + 'px -apple-system, Segoe UI, Arial, sans-serif';
+    ctx.font = font; const w = Math.ceil(ctx.measureText(text).width) + 32; c.width = w; c.height = fs + 22; ctx.font = font;
+    ctx.fillStyle = 'rgba(255,255,255,0.93)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(1, 1, w - 2, c.height - 2, 12); else ctx.rect(1, 1, w - 2, c.height - 2); ctx.fill();
+    ctx.fillStyle = '#1d1d1f'; ctx.textBaseline = 'middle'; ctx.fillText(text, 16, c.height / 2 + 2);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, sizeAttenuation: false }));
+    const h = 0.026; s.scale.set(h * w / c.height, h, 1); s.position.set(x, y, z); s.renderOrder = 10; (p || scene).add(s); labels.push(s); return s;
+  }
+
+  // Fixed parts: profile with T-slots, rails with bolt heads, end brackets, motor, idler, limit switch
+  box(-500, 500, 0, 40, -40, 40, mat.alu);
+  [-40, 40].forEach(z => box(-500, 500, 17, 23, z - 0.6, z + 0.6, mat.slot));
+  [-20, 20].forEach(z => {
+    box(-490, 490, 40, 55, z - 7.5, z + 7.5, mat.rail);
+    for (let x = -480; x <= 480; x += 60) disc(3.8, x, 55, z, mat.dark);
+  });
+  const R = 17, PY = 55, PX = 530, BZ0 = 60, BZ1 = 75;          // pulley pitch radius, centre height, centre x, belt width band
+  [1, -1].forEach(s => {
+    box(s * 500, s * 508, 0, 100, -40, 86, mat.alu);              // end plate on the profile
+    box(s * 508, s * 570, 0, 100, 80, 86, mat.alu);               // side plate carrying the pulley shaft
+  });
+  box(502, 559, 26, 83, 86, 162, mat.motor); box(502, 559, 26, 83, 86, 92, mat.alu); box(502, 559, 26, 83, 156, 162, mat.alu);
+  cylZ(4, 56, 86, mat.steel, PX, PY);
+  cylZ(4, 56, 80, mat.steel, -PX, PY);
+  function pulley(x) {
+    const g = new THREE.Group(); g.position.set(x, PY, 0); scene.add(g);
+    cylZ(R - 1, BZ0 - 1, BZ1 + 1, mat.steel, 0, 0, g); cylZ(R + 3, BZ0 - 3, BZ0 - 1, mat.steel, 0, 0, g); cylZ(R + 3, BZ1 + 1, BZ1 + 3, mat.steel, 0, 0, g);
+    for (let i = 0; i < 3; i++) { const a = i * 2 * Math.PI / 3; cylZ(2.6, BZ1 + 3, BZ1 + 3.4, mat.dark, 10 * Math.cos(a), 10 * Math.sin(a), g); }
+    box(-1.5, 1.5, R - 6, R - 1, BZ1 + 3, BZ1 + 3.5, mat.seal, g);   // red mark so the turning is easy to see
+    return g;
+  }
+  const pulleys = [pulley(PX), pulley(-PX)];
+  box(-462, -442, 28, 52, -54, -40, mat.sw); box(-444, -441, 48, 50, -54, -42, mat.steel);   // limit switch and lever
+
+  // Moving parts: carriage group (plate, 4 blocks, belt clamp, switch flag)
+  const car = new THREE.Group(); scene.add(car);
+  const plateG = new THREE.Group(); car.add(plateG);
+  box(-90, 90, 68, 78, -70, 88, mat.plate, plateG);
+  [[-60, -45], [60, -45], [-60, 45], [60, 45], [-60, 10], [60, 10]].forEach(p => disc(4.5, p[0], 78, p[1], mat.dark, plateG));
+  box(-35, 35, 64, 68, 55, 80, mat.plate, plateG); box(-35, 35, 66, 82, 55, 59, mat.plate, plateG); box(-35, 35, 66, 82, 76, 80, mat.plate, plateG);
+  box(-80, -77, 46, 68, -70, -60, mat.plate, plateG);              // flag that presses the limit switch
+  const blocks = [], ballSets = [];
+  const BL = 30.7, LOAD = 50, RR = 4.5, NB = 30;
+  [-45, 45].forEach(bx => [-20, 20].forEach(rz => {
+    const g = new THREE.Group(); g.position.set(bx, 0, rz); car.add(g);
+    const body = box(-BL, BL, 44.3, 68, -17, 17, mat.block.clone(), g); blocks.push(body);
+    box(-BL - 2.5, -BL, 44.3, 66, -16, 16, mat.seal, g); box(BL, BL + 2.5, 44.3, 66, -16, 16, mat.seal, g);
+    cylZ(1.8, 0, 6, mat.steel, 0, 0, g).rotation.set(0, 0, Math.PI / 2); g.children[g.children.length - 1].position.set(-BL - 5, 58, 0);
+    [-1, 1].forEach(side => {                                       // one ball loop on each side of the rail
+      const inst = new THREE.InstancedMesh(new THREE.SphereGeometry(1.9, 10, 8), mat.ball, NB);
+      inst.visible = false; g.add(inst); ballSets.push({ inst, z: side * 10.5 });
+    }); 
+  }));
+  const PER = 2 * LOAD + 2 * Math.PI * RR, dummy = new THREE.Object3D();
+  function ballPos(u) {                                             // oval: bottom straight is the loaded run on the rail
+    u = ((u % PER) + PER) % PER; const h = LOAD / 2, yL = 50, yR = yL + 2 * RR;
+    if (u < LOAD) return [-h + u, yL];
+    u -= LOAD; if (u < Math.PI * RR) { const a = u / RR; return [h + RR * Math.sin(a), yL + RR - RR * Math.cos(a)]; }
+    u -= Math.PI * RR; if (u < LOAD) return [h - u, yR];
+    u -= LOAD; const a = u / RR; return [-h - RR * Math.sin(a), yR - RR + RR * Math.cos(a)];
+  }
+
+  // Belt: top run split by the clamp, bottom run, two wraps, and moving tooth marks
+  const unit = new THREE.BoxGeometry(1, 1, 1);
+  const beltSeg = () => { const m = new THREE.Mesh(unit, mat.belt); scene.add(m); return m; };
+  const topL = beltSeg(), topR = beltSeg(), bottom = beltSeg();
+  bottom.scale.set(2 * PX, 3.5, BZ1 - BZ0); bottom.position.set(0, PY - R - 1.75, (BZ0 + BZ1) / 2);
+  [PX, -PX].forEach((x, i) => {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(R + 1.75, R + 1.75, BZ1 - BZ0, 32, 1, true, i ? Math.PI : 0, Math.PI), mat.belt);
+    w.material = mat.belt.clone(); w.material.side = THREE.DoubleSide; w.rotation.x = Math.PI / 2; w.position.set(x, PY, (BZ0 + BZ1) / 2); scene.add(w);
+  });
+  const D = 2 * PX, LOOP = 2 * D + 2 * Math.PI * R, NT = 60, teeth = [];
+  for (let i = 0; i < NT; i++) { const t = new THREE.Mesh(new THREE.BoxGeometry(3, 4.2, BZ1 - BZ0 + 0.6), mat.tooth); t.position.z = (BZ0 + BZ1) / 2; scene.add(t); teeth.push(t); }
+  function beltPoint(p) {
+    p = ((p % LOOP) + LOOP) % LOOP;
+    if (p < D) return [-PX + p, PY + R + 1.75, 0, true];
+    p -= D; if (p < Math.PI * R) { const a = p / R; return [PX + (R + 1.75) * Math.sin(a), PY + (R + 1.75) * Math.cos(a), -a, false]; }
+    p -= Math.PI * R; if (p < D) return [PX - p, PY - R - 1.75, 0, false];
+    p -= D; const a = p / R; return [-PX - (R + 1.75) * Math.sin(a), PY - (R + 1.75) * Math.cos(a), -a, false];
+  }
+
+  // Labels
+  label('Aluminium profile 40×80', -250, 10, -45);
+  label('Linear rail HGR15 (×2)', 300, 62, -24);
+  label('Bearing block HGH15CA (×4)', -45, 40, -30, car);
+  label('Carriage plate', 40, 100, -60, car);
+  label('Belt clamp', 0, 120, 70, car);
+  label('Timing belt HTD 5M', -250, 95, 70);
+  label('Motor pulley', PX, PY + 70, 70);
+  label('NEMA23 motor', 530, 120, 160);
+  label('Idler pulley', -PX, PY + 70, 70);
+  label('Limit switch', -452, 5, -70);
+
+  // State, buttons, camera
+  let playing = true, inside = false, lift = 0, liftGoal = 0, t = 0, last = performance.now();
+  const VIEWS = { full: [Math.PI + 0.5, 0.95, 1450, 0, 40, 0], block: [Math.PI + 0.3, 1.3, 260, 45, 60, -20], belt: [Math.PI - 0.6, 0.55, 420, 500, 60, 50] };
+  let theta, phi, radius; const target = new THREE.Vector3();
+  const setView = v => { [theta, phi, radius] = v; target.set(v[3], v[4], v[5]); };
+  setView(VIEWS.full);
+  document.querySelectorAll('[data-axview]').forEach(b => b.onclick = () => setView(VIEWS[b.dataset.axview]));
+  document.getElementById('ax-play').onclick = function () { playing = !playing; this.textContent = playing ? 'Pause' : 'Play'; };
+  document.getElementById('ax-inside').onclick = function () {
+    inside = !inside; this.textContent = inside ? 'Hide the balls' : 'See inside the blocks';
+    blocks.forEach(b => { b.material.transparent = inside; b.material.opacity = inside ? 0.22 : 1; b.material.depthWrite = !inside; b.material.needsUpdate = true; });
+    ballSets.forEach(s => s.inst.visible = inside);
+    if (inside) { setView(VIEWS.block); liftGoal = 1; } else liftGoal = 0;
+    document.getElementById('ax-lift').textContent = liftGoal ? 'Put the plate back' : 'Lift the plate off';
+  };
+  document.getElementById('ax-lift').onclick = function () { liftGoal = liftGoal ? 0 : 1; this.textContent = liftGoal ? 'Put the plate back' : 'Lift the plate off'; };
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag) return; theta -= (e.clientX - drag[0]) * 0.006; phi = Math.max(0.1, Math.min(2.9, phi - (e.clientY - drag[1]) * 0.006)); drag = [e.clientX, e.clientY]; });
+  cv.addEventListener('pointerup', () => { drag = null; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); radius = Math.max(150, Math.min(4000, radius * (1 + e.deltaY * 0.001))); }, { passive: false });
+  function resize() { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h, false); cv.style.width = w + 'px'; cv.style.height = h + 'px'; camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(el); else window.addEventListener('resize', resize);
+  resize();
+  const posEl = document.getElementById('axis3d-pos');
+
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (playing) t += dt * (inside ? 0.35 : 1);
+    const x = 370 * Math.sin(t * 0.7);                                // carriage position, mm
+    car.position.x = x;
+    lift += (liftGoal - lift) * Math.min(1, dt * 4); plateG.position.y = lift * 90;
+    topL.scale.set(x - 35 + PX, 3.5, BZ1 - BZ0); topL.position.set((-PX + x - 35) / 2, PY + R + 1.75, (BZ0 + BZ1) / 2);
+    topR.scale.set(PX - x - 35, 3.5, BZ1 - BZ0); topR.position.set((x + 35 + PX) / 2, PY + R + 1.75, (BZ0 + BZ1) / 2);
+    teeth.forEach((tm, i) => {                                         // belt moves with the carriage: shift every mark by x
+      const [bx, by, rot, top] = beltPoint(i * LOOP / NT + x);
+      tm.position.x = bx; tm.position.y = by; tm.rotation.z = rot; tm.visible = !(top && Math.abs(bx - x) < 37);
+    });
+    pulleys.forEach(p => p.rotation.z = -x / R);
+    ballSets.forEach(s => {                                            // balls roll at half the block's speed: back along the loop by x/2
+      if (!s.inst.visible) return;
+      for (let i = 0; i < NB; i++) { const [bx, by] = ballPos(i * PER / NB - x / 2); dummy.position.set(bx, by, s.z); dummy.updateMatrix(); s.inst.setMatrixAt(i, dummy.matrix); }
+      s.inst.instanceMatrix.needsUpdate = true;
+    });
+    posEl.textContent = 'Carriage position: ' + Math.round(x) + ' mm';
+    camera.position.set(target.x + radius * Math.sin(phi) * Math.sin(theta), target.y + radius * Math.cos(phi), target.z + radius * Math.sin(phi) * Math.cos(theta));
+    camera.lookAt(target);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
