@@ -125,21 +125,22 @@
 
 <h2 id="measure">Step 1: Measure the machine first</h2>
 <p>Don't buy anything until you have these numbers. They set every length in this guide. Write them in the table.</p>
+<p class="note"><b>First machine: Electronica Ventura 150</b> (type VN-150-397, 150 t, 55 mm screw). The values already filled in come from the machine screens and Electronica's Ventura catalogue. Check them on the machine and overwrite any that differ.</p>
 <table>
   <tr><th>#</th><th>What to measure</th><th>How</th><th>Your value</th></tr>
-  <tr><td>1</td><td>Cycle time (seconds)</td><td>Read it on the INJkon screen in auto mode</td><td class="blank"><input class="measure" data-key="fc-measure-1" aria-label="Cycle time (seconds)" autocomplete="off"></td></tr>
+  <tr><td>1</td><td>Cycle time (seconds)</td><td>Read it on the machine screen in auto mode (Ventura: last cycle 9.4 s, estimate 11.5 s)</td><td class="blank"><input class="measure" data-key="fc-measure-1" aria-label="Cycle time (seconds)" autocomplete="off" value="9.4"></td></tr>
   <tr><td>2</td><td>Container diameter, height, weight</td><td>Ruler and kitchen scale</td><td class="blank"><input class="measure" data-key="fc-measure-2" aria-label="Container diameter, height, weight" autocomplete="off"></td></tr>
-  <tr><td>3</td><td>Machine tonnage and model</td><td>Nameplate on the machine</td><td class="blank"><input class="measure" data-key="fc-measure-3" aria-label="Machine tonnage and model" autocomplete="off"></td></tr>
-  <tr><td>4</td><td>Mould open gap (mm)</td><td>Gap between the two mould halves when fully open</td><td class="blank"><input class="measure" data-key="fc-measure-4" aria-label="Mould open gap (mm)" autocomplete="off"></td></tr>
-  <tr><td>5</td><td>Top of machine to centre of mould (mm)</td><td>Tape from top of fixed platen down to the core centre</td><td class="blank"><input class="measure" data-key="fc-measure-5" aria-label="Top of machine to centre of mould (mm)" autocomplete="off"></td></tr>
-  <tr><td>6</td><td>Gap between the top two tie bars (mm)</td><td>Tape, inside edge to inside edge</td><td class="blank"><input class="measure" data-key="fc-measure-6" aria-label="Gap between the top two tie bars (mm)" autocomplete="off"></td></tr>
-  <tr><td>7</td><td>Robot mounting holes on top of the fixed platen</td><td>Look for threaded holes; ask the machine maker for a drawing</td><td class="blank"><input class="measure" data-key="fc-measure-7" aria-label="Robot mounting holes on top of the fixed platen" autocomplete="off"></td></tr>
+  <tr><td>3</td><td>Machine tonnage and model</td><td>Nameplate on the machine</td><td class="blank"><input class="measure" data-key="fc-measure-3" aria-label="Machine tonnage and model" autocomplete="off" value="150 t, Ventura 150"></td></tr>
+  <tr><td>4</td><td>Mould open gap (mm)</td><td>Gap between the two mould halves when fully open. Ventura: mould open end position on the screen, set to 240 mm; the machine can open 450 mm</td><td class="blank"><input class="measure" data-key="fc-measure-4" aria-label="Mould open gap (mm)" autocomplete="off" value="240 (max 450)"></td></tr>
+  <tr><td>5</td><td>Top of machine to centre of mould (mm)</td><td>Tape from top of fixed platen down to the core centre. Ventura platen is 750 mm square, so expect about 375 mm</td><td class="blank"><input class="measure" data-key="fc-measure-5" aria-label="Top of machine to centre of mould (mm)" autocomplete="off"></td></tr>
+  <tr><td>6</td><td>Gap between the top two tie bars (mm)</td><td>Tape, inside edge to inside edge. Ventura spec: 510 × 510 mm</td><td class="blank"><input class="measure" data-key="fc-measure-6" aria-label="Gap between the top two tie bars (mm)" autocomplete="off" value="510"></td></tr>
+  <tr><td>7</td><td>Robot mounting holes on top of the fixed platen</td><td>Look for threaded holes; ask Electronica for the platen drawing. The catalogue shows M20 tapped holes on the platen faces, but not the top</td><td class="blank"><input class="measure" data-key="fc-measure-7" aria-label="Robot mounting holes on top of the fixed platen" autocomplete="off"></td></tr>
   <tr><td>8</td><td>Stacking side</td><td>Operator side or far side, and how much floor space is free</td><td class="blank"><input class="measure" data-key="fc-measure-8" aria-label="Stacking side" autocomplete="off"></td></tr>
   <tr><td>9</td><td>Compressed air available</td><td>Check the pressure gauge (need 5–6 bar)</td><td class="blank"><input class="measure" data-key="fc-measure-9" aria-label="Compressed air available" autocomplete="off"></td></tr>
-  <tr><td>10</td><td>Robot interface on the machine</td><td>Ask the maker or Streamline Controls if the "robot" or "manipulator" option is on</td><td class="blank"><input class="measure" data-key="fc-measure-10" aria-label="Robot interface on the machine" autocomplete="off"></td></tr>
+  <tr><td>10</td><td>Robot interface on the machine</td><td>Not listed in the Ventura catalogue. Check the I/O MAP screen and the back of the machine for a 32-pin robot socket, or ask Electronica service (see Step 8)</td><td class="blank"><input class="measure" data-key="fc-measure-10" aria-label="Robot interface on the machine" autocomplete="off"></td></tr>
 </table>
 <p class="measure-status" aria-live="polite">Type your values in the table. They save automatically in this browser.</p>
-<p class="note">If the cycle time is under 6 seconds, tell your supplier. This design is comfortable at 8 seconds or more.</p>
+<p class="note">If the cycle time is under 6 seconds, tell your supplier. This design is comfortable at 8 seconds or more. The Ventura runs about 9.4 seconds, so there is time to spare.</p>
 
 <h2 id="layout">Step 2: Robot size and layout</h2>
 <p>The robot is a mid-size gantry about 1.5 m long. The container weighs only grams, so the parts are sized for speed and stiffness, not heavy lifting. The lengths below are starting values; adjust them to your Step 1 measurements.</p>
@@ -150,6 +151,7 @@
   <tr><td>Z</td><td>Up and down, into the mould</td><td>about 800 mm</td><td>1,000 mm</td><td>Measurement 5 + 150 mm clearance</td></tr>
 </table>
 <p><b>Where it mounts:</b> on top of the fixed platen (the half of the machine that doesn't move), bolted through a steel mounting plate. This is how factory-made robots mount, and it keeps the robot lined up with the mould. If the platen has no mounting holes, build a floor stand with two legs instead, one on each side of the machine.</p>
+<p><b>Ventura 150 fit:</b> the tie bars are 510 mm apart and the mould opens 240 mm (450 mm max). The Z arm and gripper must pass between the halves with the container still on the core, so keep the gripper end thinner than 240 mm minus the container height. If it is tight, raise the mould open position on the screen; every extra mm adds a little cycle time.</p>
 <p><b>Which way it reaches:</b> the Z arm drops down between the top tie bars. The suction cup faces the moving half, where the container sits on the core.</p>
 <p><b>The safety guard:</b> cut an opening in the top guard over the mould, just big enough for the Z arm. Keep the side gate closed in auto mode.</p>
 
@@ -335,7 +337,8 @@
 </table>
 <h3>How to get these signals</h3>
 <ol>
-  <li>Ask the machine maker, or Streamline Controls for the INJkon controller, to enable the <b>robot (manipulator) mode</b> and give you the robot socket or terminal numbers. Most machines have this; it is often just a setting plus a cable.</li>
+  <li>Check the Ventura first: open <b>I/O MAP</b> on the machine screen and look for inputs or outputs named robot, manipulator, EM67 or mould close enable. Then look at the back of the machine, near the fixed platen, for a large 32-pin rectangular plug (a Euromap 67 robot socket).</li>
+  <li>Electronica's Ventura catalogue does not list a robot interface, so it is probably a factory option. If you find none, ask Electronica service to fit one (Euromap 67, or at least "mould open" out and "robot clear / mould close enable" in) and to give you the terminal numbers for machine VN-150-397. Head office: +91 20 6693 3535, epml@electronicapmd.com.</li>
   <li>If the machine has a Euromap 67 socket, buy the matching plug and use its pin chart for the 4 signals above.</li>
   <li>The "mould open" signal from the machine is usually 24 V. Connect it to the optocoupler board, never straight to the Arduino.</li>
   <li>The robot's outputs to the machine are relay contacts (dry contacts). They only open and close a circuit the machine provides, so no voltage passes from the robot to the machine.</li>
@@ -686,7 +689,7 @@
   const status = document.querySelector('.measure-status');
   let t;
   document.querySelectorAll('input.measure').forEach((el) => {
-    try { el.value = localStorage.getItem(el.dataset.key) || ''; } catch (e) {}
+    try { el.value = localStorage.getItem(el.dataset.key) ?? el.defaultValue; } catch (e) {}
     el.addEventListener('input', () => {
       try { localStorage.setItem(el.dataset.key, el.value); status.textContent = 'Saved in this browser.'; }
       catch (e) { status.textContent = 'Could not save: this browser is blocking storage (private mode?).'; }
