@@ -216,7 +216,7 @@
 <h2 id="build">Step 4: Build the frame and the three axes</h2>
 <p>Build and test each axis on a workbench first. Lift the robot onto the machine only when all three move smoothly.</p>
 <h3 id="axis3d">See one axis in 3D</h3>
-<p>Every axis is the same unit: an aluminium profile, two linear rails, four bearing blocks and a flat carriage plate, pulled by a belt. There are no wheels. The <b>bearing blocks are the carriage</b>: each one is full of small steel balls that roll along the rail and loop back inside the block, so the plate glides with almost no play. Press <b>See inside the blocks</b> to watch the balls. Drag to turn, scroll to zoom.</p>
+<p>Every axis is the same unit: an aluminium profile, two linear rails, four bearing blocks and a flat carriage plate, pulled by a belt. There are no wheels. The <b>bearing blocks are the carriage</b>: each one is full of small steel balls that roll along the rail and loop back inside the block, so the plate glides with almost no play. Press <b>See inside the blocks</b> to watch the balls. The carriage has no pulley: both ends of the belt are pinched to the plate by the amber <b>belt clamp</b>. Press <b>Belt clamp</b>, then <b>Open the clamp</b>, to see the two ends. Drag to turn, scroll to zoom.</p>
 <div class="r3d" id="axis3d-view">
   <div class="r3d-cap" id="axis3d-cap"><b>Moving</b>Carriage plate, bearing blocks, belt and both pulleys. Fixed: the profile, the rails and the motor.</div>
   <div class="r3d-info" id="axis3d-pos"></div>
@@ -228,6 +228,8 @@
   <button data-axview="full">Full view</button>
   <button data-axview="block">Close-up of a block</button>
   <button data-axview="belt">Motor and belt</button>
+  <button data-axview="clamp">Belt clamp</button>
+  <button id="ax-clamp">Open the clamp</button>
 </div>
 <h3>Fit the rails (same for every axis)</h3>
 <ol>
@@ -717,7 +719,7 @@
     alu: M(0x9aa1a9, { metalness: 0.15, roughness: 0.35 }), slot: M(0x2a2d31), rail: M(0x6f767e, { metalness: 0.15, roughness: 0.25 }),
     block: M(0x5d636b, { metalness: 0.15, roughness: 0.35 }), seal: M(0xa8322d), plate: M(0x8a929b, { metalness: 0.15, roughness: 0.3 }),
     belt: M(0x1c1d20, { roughness: 0.9, metalness: 0 }), tooth: M(0x5b6068, { roughness: 0.8 }), steel: M(0xd8dde2, { metalness: 0.15, roughness: 0.2 }),
-    motor: M(0x2b2d31, { roughness: 0.6 }), dark: M(0x111214), sw: M(0x2f6fd0), ball: M(0xe8ecf0, { metalness: 0.1, roughness: 0.3 })
+    motor: M(0x2b2d31, { roughness: 0.6 }), clamp: M(0xd99a2b, { roughness: 0.45 }), dark: M(0x111214), sw: M(0x2f6fd0), ball: M(0xe8ecf0, { metalness: 0.1, roughness: 0.3 })
   };
   const box = (x0, x1, y0, y1, z0, z1, m, p) => {
     const g = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m);
@@ -766,9 +768,16 @@
   // Moving parts: carriage group (plate, 4 blocks, belt clamp, switch flag)
   const car = new THREE.Group(); scene.add(car);
   const plateG = new THREE.Group(); car.add(plateG);
-  box(-90, 90, 68, 78, -70, 88, mat.plate, plateG);
+  box(-90, 90, 68, 78, -70, 52, mat.plate, plateG);
   [[-60, -45], [60, -45], [-60, 45], [60, 45], [-60, 10], [60, 10]].forEach(p => disc(4.5, p[0], 78, p[1], mat.dark, plateG));
-  box(-35, 35, 64, 68, 55, 80, mat.plate, plateG); box(-35, 35, 66, 82, 55, 59, mat.plate, plateG); box(-35, 35, 66, 82, 76, 80, mat.plate, plateG);
+  // Belt clamp beside the plate: belt ends sit on the lower jaw (bolted to the plate edge), top jaw and 4 bolts pinch them
+  box(-35, 35, 62, 72, 52, 81, mat.clamp, plateG);
+  const jaw = new THREE.Group(); plateG.add(jaw);
+  box(-35, 35, 75.5, 81, 54, 81, mat.clamp, jaw);
+  [[-27, 57], [27, 57], [-27, 78], [27, 78]].forEach(([bx, bz]) => {
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 19, 12), mat.steel); sh.position.set(bx, 71.5, bz); jaw.add(sh);
+    const hd = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 3, 16), mat.dark); hd.position.set(bx, 82.5, bz); jaw.add(hd);
+  });
   box(-80, -77, 46, 68, -70, -60, mat.plate, plateG);              // flag that presses the limit switch
   const blocks = [], ballSets = [];
   const BL = 30.7, LOAD = 50, RR = 4.5, NB = 30;
@@ -815,7 +824,8 @@
   label('Linear rail HGR15 (×2)', 300, 62, -24);
   label('Bearing block HGH15CA (×4)', -45, 40, -30, car);
   label('Carriage plate', 40, 100, -60, car);
-  label('Belt clamp', 0, 120, 70, car);
+  label('Belt clamp', 0, 112, 68, car).userData.clamp = true;
+  const endsLabel = label('Both belt ends meet here', 0, 60, 105, car); endsLabel.userData.clamp = true; endsLabel.visible = false;
   label('Timing belt HTD 5M', -250, 95, 70);
   label('Motor pulley', PX, PY + 70, 70);
   label('NEMA23 motor', 530, 120, 160);
@@ -824,9 +834,10 @@
 
   // State, buttons, camera
   let playing = true, inside = false, lift = 0, liftGoal = 0, t = 0, last = performance.now();
-  const VIEWS = { full: [Math.PI + 0.5, 0.95, 1450, 0, 40, 0], block: [Math.PI + 0.3, 1.3, 260, 45, 60, -20], belt: [Math.PI - 0.6, 0.55, 420, 500, 60, 50] };
+  const VIEWS = { full: [Math.PI + 0.5, 0.95, 1450, 0, 40, 0], block: [Math.PI + 0.3, 1.3, 260, 45, 60, -20], belt: [Math.PI - 0.6, 0.55, 420, 500, 60, 50], clamp: [0.45, 0.95, 300, 0, 74, 66] };
   let theta, phi, radius; const target = new THREE.Vector3();
-  const setView = v => { [theta, phi, radius] = v; target.set(v[3], v[4], v[5]); };
+  let follow = false;
+  const setView = v => { [theta, phi, radius] = v; target.set(v[3], v[4], v[5]); follow = v === VIEWS.clamp; labels.forEach(l => l.visible = follow ? !!l.userData.clamp : l !== endsLabel); };
   setView(VIEWS.full);
   document.querySelectorAll('[data-axview]').forEach(b => b.onclick = () => setView(VIEWS[b.dataset.axview]));
   document.getElementById('ax-play').onclick = function () { playing = !playing; this.textContent = playing ? 'Pause' : 'Play'; };
@@ -836,6 +847,11 @@
     ballSets.forEach(s => s.inst.visible = inside);
     if (inside) { setView(VIEWS.block); liftGoal = 1; } else liftGoal = 0;
     document.getElementById('ax-lift').textContent = liftGoal ? 'Put the plate back' : 'Lift the plate off';
+  };
+  let jawOpen = 0, jawGoal = 0;
+  document.getElementById('ax-clamp').onclick = function () {
+    jawGoal = jawGoal ? 0 : 1; this.textContent = jawGoal ? 'Close the clamp' : 'Open the clamp';
+    if (jawGoal) setView(VIEWS.clamp);
   };
   document.getElementById('ax-lift').onclick = function () { liftGoal = liftGoal ? 0 : 1; this.textContent = liftGoal ? 'Put the plate back' : 'Lift the plate off'; };
   let drag = null;
@@ -854,11 +870,13 @@
     const x = 370 * Math.sin(t * 0.7);                                // carriage position, mm
     car.position.x = x;
     lift += (liftGoal - lift) * Math.min(1, dt * 4); plateG.position.y = lift * 90;
-    topL.scale.set(x - 35 + PX, 3.5, BZ1 - BZ0); topL.position.set((-PX + x - 35) / 2, PY + R + 1.75, (BZ0 + BZ1) / 2);
-    topR.scale.set(PX - x - 35, 3.5, BZ1 - BZ0); topR.position.set((x + 35 + PX) / 2, PY + R + 1.75, (BZ0 + BZ1) / 2);
+    jawOpen += (jawGoal - jawOpen) * Math.min(1, dt * 4); jaw.position.y = jawOpen * 30;
+    if (follow) target.x = x;
+    topL.scale.set(x - 4 + PX, 3.5, BZ1 - BZ0); topL.position.set((-PX + x - 4) / 2, PY + R + 1.75, (BZ0 + BZ1) / 2);
+    topR.scale.set(PX - x - 4, 3.5, BZ1 - BZ0); topR.position.set((x + 4 + PX) / 2, PY + R + 1.75, (BZ0 + BZ1) / 2);
     teeth.forEach((tm, i) => {                                         // belt moves with the carriage: shift every mark by x
       const [bx, by, rot, top] = beltPoint(i * LOOP / NT + x);
-      tm.position.x = bx; tm.position.y = by; tm.rotation.z = rot; tm.visible = !(top && Math.abs(bx - x) < 37);
+      tm.position.x = bx; tm.position.y = by; tm.rotation.z = rot; tm.visible = !(top && Math.abs(bx - x) < 4);
     });
     pulleys.forEach(p => p.rotation.z = -x / R);
     ballSets.forEach(s => {                                            // balls roll at half the block's speed: back along the loop by x/2
